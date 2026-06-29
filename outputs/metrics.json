@@ -1,0 +1,62 @@
+{
+  "best_model": "GradientBoosting",
+  "mae_m3_ha": 399.0,
+  "mae_pct_of_mean": 7.2,
+  "mean_need_m3_ha": 5504.0,
+  "all_models": {
+    "RandomForest": {
+      "mae_m3_ha": 603.8,
+      "r2": 0.7916
+    },
+    "GradientBoosting": {
+      "mae_m3_ha": 399.0,
+      "r2": 0.9065
+    }
+  },
+  "feature_importance": [
+    {
+      "feature": "season_days",
+      "importance": 0.4012
+    },
+    {
+      "feature": "microplastic_pe_kg",
+      "importance": 0.3244
+    },
+    {
+      "feature": "rain_mm",
+      "importance": 0.2615
+    },
+    {
+      "feature": "temp_c",
+      "importance": 0.247
+    },
+    {
+      "feature": "wind_ms",
+      "importance": 0.1072
+    },
+    {
+      "feature": "humidity_pct",
+      "importance": 0.0582
+    },
+    {
+      "feature": "solar_mj",
+      "importance": 0.0469
+    },
+    {
+      "feature": "soil_moisture_pct",
+      "importance": 0.0266
+    },
+    {
+      "feature": "organic_matter_pct",
+      "importance": 0.0252
+    },
+    {
+      "feature": "mulch_years",
+      "importance": 0.006
+    },
+    {
+      "feature": "clay_pct",
+      "importance": 0.0019
+    }
+  ]
+}
