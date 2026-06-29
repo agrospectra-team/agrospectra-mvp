@@ -43,9 +43,11 @@ FEATURES = [
 TARGET = "irrigation_need_m3_ha"
 
 
-def train(data_path="data/fields.csv", model_out="outputs/model.joblib",
-          metrics_out="outputs/metrics.json"):
-    df = pd.read_csv(data_path)
+def train_from_df(df, verbose=True):
+    """Bir DataFrame'den modeli eğitir; (model, metrics) döndürür.
+
+    Dosya okuma/yazma yapmaz — hem CLI hem de web arayüzü bunu kullanır.
+    """
     X = df[FEATURES]
     y = df[TARGET]
 
@@ -71,7 +73,8 @@ def train(data_path="data/fields.csv", model_out="outputs/model.joblib",
         r2 = r2_score(y_test, pred)
         results[name] = {"mae_m3_ha": round(float(mae), 1), "r2": round(float(r2), 4)}
         fitted[name] = model
-        print(f"[model] {name:18s}  MAE = {mae:8.1f} m³/ha   R² = {r2:.4f}")
+        if verbose:
+            print(f"[model] {name:18s}  MAE = {mae:8.1f} m³/ha   R² = {r2:.4f}")
 
     # MAE'si en düşük modeli seç
     best_name = min(results, key=lambda k: results[k]["mae_m3_ha"])
@@ -81,10 +84,6 @@ def train(data_path="data/fields.csv", model_out="outputs/model.joblib",
     # Hata payını bağlamlandır: ortalama ihtiyacın yüzde kaçı?
     mean_need = float(y.mean())
     mae_pct = round(100 * best_mae / mean_need, 1)
-
-    print(f"\n[seçim] En iyi model: {best_name}")
-    print(f"[sonuç] HATA PAYI (MAE) = {best_mae} m³/ha "
-          f"(ortalama ihtiyacın ~%{mae_pct}'i)")
 
     # Özellik önemleri (hangi girdi tahmini en çok etkiliyor).
     # Permütasyon önemi her model için çalışır (GradientBoosting'in yerleşik
@@ -96,13 +95,14 @@ def train(data_path="data/fields.csv", model_out="outputs/model.joblib",
         zip(FEATURES, perm.importances_mean),
         key=lambda kv: kv[1], reverse=True
     )
-    print("\n[önem] En etkili 5 özellik (permütasyon önemi):")
-    for feat, imp in importances[:5]:
-        print(f"        {feat:22s} {imp:.3f}")
 
-    # Kaydet
-    os.makedirs(os.path.dirname(model_out), exist_ok=True)
-    joblib.dump({"model": best_model, "features": FEATURES, "target": TARGET}, model_out)
+    if verbose:
+        print(f"\n[seçim] En iyi model: {best_name}")
+        print(f"[sonuç] HATA PAYI (MAE) = {best_mae} m³/ha "
+              f"(ortalama ihtiyacın ~%{mae_pct}'i)")
+        print("\n[önem] En etkili 5 özellik (permütasyon önemi):")
+        for feat, imp in importances[:5]:
+            print(f"        {feat:22s} {imp:.3f}")
 
     metrics = {
         "best_model": best_name,
@@ -114,6 +114,16 @@ def train(data_path="data/fields.csv", model_out="outputs/model.joblib",
             {"feature": f, "importance": round(float(i), 4)} for f, i in importances
         ],
     }
+    return best_model, metrics
+
+
+def train(data_path="data/fields.csv", model_out="outputs/model.joblib",
+          metrics_out="outputs/metrics.json"):
+    df = pd.read_csv(data_path)
+    best_model, metrics = train_from_df(df)
+
+    os.makedirs(os.path.dirname(model_out), exist_ok=True)
+    joblib.dump({"model": best_model, "features": FEATURES, "target": TARGET}, model_out)
     with open(metrics_out, "w") as f:
         json.dump(metrics, f, indent=2, ensure_ascii=False)
 

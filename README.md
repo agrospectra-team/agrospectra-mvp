@@ -13,20 +13,35 @@ için, MVP üç parçadan oluşur:
 3. **Tavsiye raporu** — tahmini, çiftçinin mevcut kullanımıyla karşılaştırıp su
    tasarrufu ve uygulanabilir öneriler üretir (`src/recommend.py`).
 
-## Kurulum ve Çalıştırma
+## Kurulum
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python run.py
 ```
 
-`python run.py` tüm hattı tek komutta çalıştırır. İstersen adımları ayrı ayrı da
-çalıştırabilirsin:
+## Web Arayüzü (önerilen)
+
+Tüm hattı tarayıcıdan çalıştırmak, MAE'yi ve tavsiye raporunu görsel olarak almak
+için:
 
 ```bash
-python src/generate_data.py   # veriyi üretir → data/fields.csv
+streamlit run app.py
+```
+
+Açılan sayfada soldaki ayarları seçip **Hattı Çalıştır**'a basın. Üç sekme:
+- **📊 Model & Hata Payı** — MAE, R², model karşılaştırması, özellik önemleri
+- **💧 Tavsiye Raporu** — su tasarrufu özeti, tarla tablosu, CSV/rapor indirme
+- **🔬 Tarla Simülatörü** — tek tarlada "ya olsaydı?" tahmini (mikroplastiği
+  artırıp etkisini canlı görün)
+
+## Komut Satırı
+
+```bash
+python run.py                  # tüm hattı tek komutta çalıştırır
+# veya adım adım:
+python src/generate_data.py    # veriyi üretir → data/fields.csv
 python src/train_model.py      # modeli eğitir → outputs/metrics.json
 python src/recommend.py        # raporu üretir → outputs/report.md
 ```

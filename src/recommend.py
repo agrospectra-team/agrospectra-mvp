@@ -54,18 +54,18 @@ def _actions(row):
     return " ".join(acts)
 
 
-def recommend(data_path="data/fields.csv", model_path="outputs/model.joblib",
-              metrics_path="outputs/metrics.json",
-              csv_out="outputs/recommendations.csv",
-              md_out="outputs/report.md"):
-    bundle = joblib.load(model_path)
-    model, features = bundle["model"], bundle["features"]
+REPORT_COLS = [
+    "field_id", "risk", "microplastic_pe_kg", "organic_matter_pct",
+    "current_use_m3_ha", "predicted_need_m3_ha", "saving_m3_ha",
+    "saving_pct", "recommendation",
+]
 
-    with open(metrics_path) as f:
-        metrics = json.load(f)
-    mae = metrics["mae_m3_ha"]
 
-    df = pd.read_csv(data_path)
+def build_recommendations(df, model, features):
+    """Modeli kullanarak her tarla için tahmin + tasarruf + tavsiye üretir.
+
+    Dosya okuma/yazma yapmaz; zenginleştirilmiş DataFrame döndürür.
+    """
     # Her tarladan en güncel sezonu al (çiftçiye tek, güncel tavsiye)
     df = df.sort_values("season").groupby("field_id").tail(1).reset_index(drop=True)
 
@@ -75,22 +75,34 @@ def recommend(data_path="data/fields.csv", model_path="outputs/model.joblib",
     df["saving_pct"] = (100 * df["saving_m3_ha"] / df["current_use_m3_ha"]).round(1)
     df["risk"] = df["microplastic_pe_kg"].apply(_risk_level)
     df["recommendation"] = df.apply(_actions, axis=1)
+    return df
 
-    cols = [
-        "field_id", "risk", "microplastic_pe_kg", "organic_matter_pct",
-        "current_use_m3_ha", "predicted_need_m3_ha", "saving_m3_ha",
-        "saving_pct", "recommendation",
-    ]
-    df[cols].to_csv(csv_out, index=False)
 
-    # --- Toplu özet ---
-    total_current = df["current_use_m3_ha"].sum()
-    total_pred = df["predicted_need_m3_ha"].sum()
-    total_saving = df["saving_m3_ha"].sum()
-    avg_saving_pct = round(100 * total_saving / total_current, 1)
-    avg_saving_ha = round(df["saving_m3_ha"].mean(), 0)
+def summarize(df):
+    """Toplu tasarruf özetini sözlük olarak döndürür."""
+    total_current = float(df["current_use_m3_ha"].sum())
+    total_saving = float(df["saving_m3_ha"].sum())
+    return {
+        "n_fields": int(len(df)),
+        "total_current_m3": total_current,
+        "total_pred_m3": float(df["predicted_need_m3_ha"].sum()),
+        "total_saving_m3": total_saving,
+        "avg_saving_pct": round(100 * total_saving / total_current, 1),
+        "avg_saving_ha": round(float(df["saving_m3_ha"].mean()), 0),
+        "risk_counts": df["risk"].value_counts().to_dict(),
+    }
 
-    # --- Markdown rapor ---
+
+def build_report_md(df, metrics):
+    """Okunabilir markdown raporunu metin olarak üretir."""
+    mae = metrics["mae_m3_ha"]
+    s = summarize(df)
+    total_current = s["total_current_m3"]
+    total_pred = s["total_pred_m3"]
+    total_saving = s["total_saving_m3"]
+    avg_saving_pct = s["avg_saving_pct"]
+    avg_saving_ha = s["avg_saving_ha"]
+
     top = df.sort_values("saving_m3_ha", ascending=False).head(10)
     lines = []
     lines.append("# AgroSpectra · Sulama Tavsiye Raporu\n")
@@ -124,14 +136,31 @@ def recommend(data_path="data/fields.csv", model_path="outputs/model.joblib",
         lines.append(f"**Tarla #{r['field_id']} ({r['risk']} risk)** — "
                      f"{r['recommendation']}\n")
 
-    with open(md_out, "w") as f:
-        f.write("\n".join(lines))
+    return "\n".join(lines)
 
-    # --- Konsol özeti ---
-    print(f"[tavsiye] {len(df)} tarla için rapor üretildi.")
+
+def recommend(data_path="data/fields.csv", model_path="outputs/model.joblib",
+              metrics_path="outputs/metrics.json",
+              csv_out="outputs/recommendations.csv",
+              md_out="outputs/report.md"):
+    bundle = joblib.load(model_path)
+    model, features = bundle["model"], bundle["features"]
+
+    with open(metrics_path) as f:
+        metrics = json.load(f)
+
+    df = pd.read_csv(data_path)
+    df = build_recommendations(df, model, features)
+    df[REPORT_COLS].to_csv(csv_out, index=False)
+
+    with open(md_out, "w") as f:
+        f.write(build_report_md(df, metrics))
+
+    s = summarize(df)
+    print(f"[tavsiye] {s['n_fields']} tarla için rapor üretildi.")
     print(f"[tavsiye] Toplam su tasarrufu potansiyeli: "
-          f"{total_saving:,.0f} m³ (%{avg_saving_pct})")
-    print(f"[tavsiye] Tarla başına ortalama: ~{avg_saving_ha:,.0f} m³/ha tasarruf")
+          f"{s['total_saving_m3']:,.0f} m³ (%{s['avg_saving_pct']})")
+    print(f"[tavsiye] Tarla başına ortalama: ~{s['avg_saving_ha']:,.0f} m³/ha tasarruf")
     print(f"[kayıt] Tablo → {csv_out}")
     print(f"[kayıt] Rapor → {md_out}")
     return df
