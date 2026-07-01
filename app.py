@@ -1,10 +1,10 @@
 """
-AgroSpectra MVP · Web Arayüzü (Streamlit)
-=========================================
-Sentetik veri hattını, modeli ve tavsiye raporunu tarayıcıdan çalıştırmak için
-basit, anlaşılır bir arayüz.
+AgroSpectra MVP · Web Interface (Streamlit)
+===========================================
+A simple, clear interface to run the synthetic data pipeline, the model and the
+recommendation report from the browser.
 
-Çalıştırma:
+Run:
     streamlit run app.py
 """
 
@@ -24,7 +24,7 @@ from recommend import (
 )
 
 # ----------------------------------------------------------------------------
-# Sayfa ayarı + hafif stil
+# Page config + light styling
 # ----------------------------------------------------------------------------
 st.set_page_config(page_title="AgroSpectra MVP", page_icon="🌱", layout="wide")
 
@@ -39,37 +39,37 @@ st.markdown("""
   }
   .hero h1 {color:#fff; margin:0 0 .3rem 0; font-size:1.9rem;}
   .hero p {margin:0; opacity:.92;}
-  .risk-Yüksek {color:#c62828; font-weight:600;}
-  .risk-Orta {color:#ef6c00; font-weight:600;}
-  .risk-Düşük {color:#2e7d32; font-weight:600;}
+  .risk-High {color:#c62828; font-weight:600;}
+  .risk-Medium {color:#ef6c00; font-weight:600;}
+  .risk-Low {color:#2e7d32; font-weight:600;}
 </style>
 """, unsafe_allow_html=True)
 
 st.markdown("""
 <div class="hero">
-  <h1>🌱 AgroSpectra · Sulama İhtiyacı Tahmin Sistemi</h1>
-  <p>Hüyük çilek tarlalarında mikroplastik kaynaklı su kaybını simüle eder,
-  makine öğrenmesiyle sulama ihtiyacını tahmin eder ve çiftçiye tavsiye üretir.</p>
+  <h1>🌱 AgroSpectra · Irrigation-Need Prediction System</h1>
+  <p>Simulates microplastic-driven water loss in Hüyük strawberry fields,
+  predicts irrigation need with machine learning, and generates advice for the farmer.</p>
 </div>
 """, unsafe_allow_html=True)
 
 # ----------------------------------------------------------------------------
-# Kenar çubuğu · simülasyon kontrolleri
+# Sidebar · simulation controls
 # ----------------------------------------------------------------------------
 with st.sidebar:
-    st.header("⚙️ Simülasyon Ayarları")
-    n_fields = st.slider("Tarla sayısı", 30, 400, 120, step=10)
-    seasons = st.slider("Sezon sayısı", 1, 5, 3)
-    seed = st.number_input("Rastgelelik tohumu (seed)", value=42, step=1)
-    st.caption("Gerçek zamanlı toprak analizi pahalı olduğu için tarlalar "
-               "literatürdeki ölçümlere dayalı sentetik bir modelle üretilir.")
-    run = st.button("🚀 Hattı Çalıştır", type="primary", width="stretch")
+    st.header("⚙️ Simulation Settings")
+    n_fields = st.slider("Number of fields", 30, 400, 120, step=10)
+    seasons = st.slider("Number of seasons", 1, 5, 3)
+    seed = st.number_input("Random seed", value=42, step=1)
+    st.caption("Because real-time soil analysis is expensive, fields are generated "
+               "with a synthetic model based on measurements from the literature.")
+    run = st.button("🚀 Run Pipeline", type="primary", width="stretch")
 
 # ----------------------------------------------------------------------------
-# Hattı çalıştır (sonuçları session_state'te sakla)
+# Run the pipeline (keep results in session_state)
 # ----------------------------------------------------------------------------
 if run:
-    with st.spinner("Veri üretiliyor, model eğitiliyor ve tavsiyeler hazırlanıyor..."):
+    with st.spinner("Generating data, training the model and preparing recommendations..."):
         data = generate(n_fields=n_fields, seasons=seasons, seed=int(seed))
         model, metrics = train_from_df(data, verbose=False)
         recs = build_recommendations(data, model, FEATURES)
@@ -78,7 +78,7 @@ if run:
         })
 
 if "metrics" not in st.session_state:
-    st.info("👈 Soldaki ayarları seçip **Hattı Çalıştır** butonuna basın.")
+    st.info("👈 Choose the settings on the left and press **Run Pipeline**.")
     st.stop()
 
 metrics = st.session_state["metrics"]
@@ -89,125 +89,125 @@ mae = metrics["mae_m3_ha"]
 summary = summarize(recs)
 
 # ----------------------------------------------------------------------------
-# Sekmeler
+# Tabs
 # ----------------------------------------------------------------------------
 tab_model, tab_recs, tab_field = st.tabs(
-    ["📊 Model & Hata Payı", "💧 Tavsiye Raporu", "🔬 Tarla Simülatörü"]
+    ["📊 Model & Error Margin", "💧 Recommendation Report", "🔬 Field Simulator"]
 )
 
-# --- Sekme 1: Model performansı -------------------------------------------
+# --- Tab 1: Model performance ---------------------------------------------
 with tab_model:
-    st.subheader("Model Performansı")
+    st.subheader("Model Performance")
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Hata Payı (MAE)", f"{mae:,.0f} m³/ha",
-              help="Ortalama Mutlak Hata — tahmin ne kadar şaşıyor?")
-    c2.metric("MAE / ortalama", f"%{metrics['mae_pct_of_mean']}")
-    c3.metric("R² (açıklanan varyans)", f"{metrics['all_models'][metrics['best_model']]['r2']:.3f}")
-    c4.metric("Seçilen model", metrics["best_model"])
+    c1.metric("Error Margin (MAE)", f"{mae:,.0f} m³/ha",
+              help="Mean Absolute Error — how far off is the prediction?")
+    c2.metric("MAE / average", f"{metrics['mae_pct_of_mean']}%")
+    c3.metric("R² (explained variance)", f"{metrics['all_models'][metrics['best_model']]['r2']:.3f}")
+    c4.metric("Selected model", metrics["best_model"])
 
     st.divider()
     cl, cr = st.columns([1, 1])
 
     with cl:
-        st.markdown("**Model Karşılaştırması**")
+        st.markdown("**Model Comparison**")
         comp = pd.DataFrame(metrics["all_models"]).T.reset_index()
         comp.columns = ["Model", "MAE (m³/ha)", "R²"]
         st.dataframe(comp, hide_index=True, width="stretch")
-        st.caption(f"MAE'si en düşük model (**{metrics['best_model']}**) otomatik seçilir.")
+        st.caption(f"The model with the lowest MAE (**{metrics['best_model']}**) is selected automatically.")
 
     with cr:
-        st.markdown("**Hangi Faktör Sulama İhtiyacını Belirliyor?**")
+        st.markdown("**Which Factor Drives Irrigation Need?**")
         fi = pd.DataFrame(metrics["feature_importance"])
-        fi["renk"] = fi["feature"].apply(
-            lambda f: "Mikroplastik" if f == "microplastic_pe_kg" else "Diğer")
+        fi["color"] = fi["feature"].apply(
+            lambda f: "Microplastic" if f == "microplastic_pe_kg" else "Other")
         chart = (
             alt.Chart(fi.head(8))
             .mark_bar()
             .encode(
-                x=alt.X("importance:Q", title="Önem (permütasyon)"),
+                x=alt.X("importance:Q", title="Importance (permutation)"),
                 y=alt.Y("feature:N", sort="-x", title=None),
-                color=alt.Color("renk:N",
-                                scale=alt.Scale(domain=["Mikroplastik", "Diğer"],
+                color=alt.Color("color:N",
+                                scale=alt.Scale(domain=["Microplastic", "Other"],
                                                 range=["#c62828", "#2e7d32"]),
                                 legend=None),
             )
             .properties(height=260)
         )
         st.altair_chart(chart, width="stretch")
-        st.caption("Mikroplastik yoğunluğu en etkili faktörlerden biri — "
-                   "projenin temel tezini doğrular.")
+        st.caption("Microplastic density is one of the most influential factors — "
+                   "which confirms the project's core thesis.")
 
-# --- Sekme 2: Tavsiye raporu ----------------------------------------------
+# --- Tab 2: Recommendation report -----------------------------------------
 with tab_recs:
-    st.subheader("Su Tasarrufu Özeti")
+    st.subheader("Water Savings Summary")
     c1, c2, c3 = st.columns(3)
-    c1.metric("Toplam tasarruf potansiyeli",
+    c1.metric("Total savings potential",
               f"{summary['total_saving_m3']:,.0f} m³",
-              f"%{summary['avg_saving_pct']}")
-    c2.metric("Tarla başına ortalama", f"~{summary['avg_saving_ha']:,.0f} m³/ha")
-    c3.metric("Analiz edilen tarla", f"{summary['n_fields']}")
+              f"{summary['avg_saving_pct']}%")
+    c2.metric("Average per field", f"~{summary['avg_saving_ha']:,.0f} m³/ha")
+    c3.metric("Fields analysed", f"{summary['n_fields']}")
 
-    st.caption("Karşılaştırma: çiftçinin bugünkü (genelde fazla) sulaması vs. "
-               "modelin önerdiği gerçek ihtiyaç. Brief hedefi: ~%25 / 1.250 m³/ha.")
+    st.caption("Comparison: the farmer's current (usually excessive) irrigation vs. "
+               "the model's true predicted need. Brief target: ~25% / 1,250 m³/ha.")
     st.divider()
 
-    risk_filter = st.multiselect("Risk seviyesine göre filtrele",
-                                 ["Yüksek", "Orta", "Düşük"],
-                                 default=["Yüksek", "Orta", "Düşük"])
+    risk_filter = st.multiselect("Filter by risk level",
+                                 ["High", "Medium", "Low"],
+                                 default=["High", "Medium", "Low"])
     view = recs[recs["risk"].isin(risk_filter)].sort_values(
         "saving_m3_ha", ascending=False)[REPORT_COLS]
 
     st.dataframe(
         view, hide_index=True, width="stretch",
         column_config={
-            "field_id": "Tarla",
+            "field_id": "Field",
             "risk": "Risk",
-            "microplastic_pe_kg": st.column_config.NumberColumn("Mikroplastik (pk/kg)", format="%d"),
-            "organic_matter_pct": st.column_config.NumberColumn("Organik %", format="%.1f"),
-            "current_use_m3_ha": st.column_config.NumberColumn("Mevcut (m³/ha)", format="%d"),
-            "predicted_need_m3_ha": st.column_config.NumberColumn("Önerilen (m³/ha)", format="%d"),
-            "saving_m3_ha": st.column_config.NumberColumn("Tasarruf (m³/ha)", format="%d"),
+            "microplastic_pe_kg": st.column_config.NumberColumn("Microplastic (p/kg)", format="%d"),
+            "organic_matter_pct": st.column_config.NumberColumn("Organic %", format="%.1f"),
+            "current_use_m3_ha": st.column_config.NumberColumn("Current (m³/ha)", format="%d"),
+            "predicted_need_m3_ha": st.column_config.NumberColumn("Recommended (m³/ha)", format="%d"),
+            "saving_m3_ha": st.column_config.NumberColumn("Savings (m³/ha)", format="%d"),
             "saving_pct": st.column_config.NumberColumn("%", format="%.0f"),
-            "recommendation": "Tavsiye",
+            "recommendation": "Recommendation",
         },
     )
 
     st.divider()
     d1, d2, d3 = st.columns(3)
-    d1.download_button("⬇️ Tavsiyeler (CSV)",
+    d1.download_button("⬇️ Recommendations (CSV)",
                        recs[REPORT_COLS].to_csv(index=False).encode("utf-8"),
                        "recommendations.csv", "text/csv", width="stretch")
-    d2.download_button("⬇️ Rapor (Markdown)",
+    d2.download_button("⬇️ Report (Markdown)",
                        build_report_md(recs, metrics).encode("utf-8"),
                        "report.md", "text/markdown", width="stretch")
-    d3.download_button("⬇️ Ham veri (CSV)",
+    d3.download_button("⬇️ Raw data (CSV)",
                        data.to_csv(index=False).encode("utf-8"),
                        "fields.csv", "text/csv", width="stretch")
 
-# --- Sekme 3: Tek tarla simülatörü ----------------------------------------
+# --- Tab 3: Single-field simulator ----------------------------------------
 with tab_field:
-    st.subheader("Tek Tarla 'Ya Olsaydı?' Simülatörü")
-    st.caption("Bir tarlanın özelliklerini değiştirip sulama ihtiyacının nasıl "
-               "değiştiğini görün. Mikroplastiği artırıp etkisini gözlemleyin.")
+    st.subheader("Single-Field 'What-If' Simulator")
+    st.caption("Change a field's properties and see how the irrigation need shifts. "
+               "Raise microplastic to observe its effect.")
 
     col1, col2, col3 = st.columns(3)
     with col1:
-        st.markdown("**🧪 Toprak**")
-        microplastic = st.slider("Mikroplastik (partikül/kg)", 5, 500, 200)
-        clay = st.slider("Kil oranı (%)", 28, 55, 40)
-        organic = st.slider("Organik madde (%)", 0.6, 3.5, 1.5, 0.1)
-        soil_moisture = st.slider("Toprak nemi (uydu, %)", 8, 35, 20)
-        mulch_years = st.slider("Malç kullanım yılı", 0, 20, 6)
+        st.markdown("**🧪 Soil**")
+        microplastic = st.slider("Microplastic (particles/kg)", 5, 500, 200)
+        clay = st.slider("Clay content (%)", 28, 55, 40)
+        organic = st.slider("Organic matter (%)", 0.6, 3.5, 1.5, 0.1)
+        soil_moisture = st.slider("Soil moisture (satellite, %)", 8, 35, 20)
+        mulch_years = st.slider("Years of mulch use", 0, 20, 6)
     with col2:
-        st.markdown("**🌤️ Hava**")
-        temp = st.slider("Sıcaklık (°C)", 18, 32, 25)
-        humidity = st.slider("Nem (%)", 30, 75, 50)
-        wind = st.slider("Rüzgâr (m/s)", 0.5, 5.0, 2.0, 0.1)
-        solar = st.slider("Güneşlenme (MJ/m²)", 12, 28, 20)
+        st.markdown("**🌤️ Weather**")
+        temp = st.slider("Temperature (°C)", 18, 32, 25)
+        humidity = st.slider("Humidity (%)", 30, 75, 50)
+        wind = st.slider("Wind (m/s)", 0.5, 5.0, 2.0, 0.1)
+        solar = st.slider("Solar radiation (MJ/m²)", 12, 28, 20)
     with col3:
-        st.markdown("**📅 Sezon & Su**")
-        rain = st.slider("Sezon yağışı (mm)", 50, 300, 150)
-        season_days = st.slider("Sezon uzunluğu (gün)", 120, 180, 150)
+        st.markdown("**📅 Season & Water**")
+        rain = st.slider("Seasonal rainfall (mm)", 50, 300, 150)
+        season_days = st.slider("Season length (days)", 120, 180, 150)
 
     row = pd.DataFrame([{
         "mulch_years": mulch_years, "microplastic_pe_kg": microplastic,
@@ -222,16 +222,16 @@ with tab_field:
 
     st.divider()
     r1, r2 = st.columns([1, 2])
-    r1.metric("Tahmini sulama ihtiyacı", f"{pred:,.0f} m³/ha", f"± {mae:,.0f} (MAE)")
+    r1.metric("Predicted irrigation need", f"{pred:,.0f} m³/ha", f"± {mae:,.0f} (MAE)")
     r2.markdown(f"### Risk: <span class='risk-{risk}'>{risk}</span>",
                 unsafe_allow_html=True)
-    if risk == "Yüksek":
-        r2.write("Yüksek mikroplastik: biyobozunur malça geçin, organik madde ekleyin; "
-                 "sulamayı kademeli azaltarak gözlemleyin.")
-    elif risk == "Orta":
-        r2.write("Orta mikroplastik: malç filmini sezon sonunda toplayıp geri dönüşüme verin.")
+    if risk == "High":
+        r2.write("High microplastic: switch to biodegradable mulch, add organic matter, "
+                 "and reduce irrigation gradually while monitoring.")
+    elif risk == "Medium":
+        r2.write("Medium microplastic: collect the mulch film at season end and recycle it.")
     else:
-        r2.write("Düşük risk: mevcut sulama planı büyük olasılıkla dengeli.")
+        r2.write("Low risk: the current irrigation plan is likely balanced.")
 
 st.markdown("---")
-st.caption("AgroSpectra · Modül 1 Teknik MVP · sentetik veri + scikit-learn")
+st.caption("AgroSpectra · Module 1 Technical MVP · synthetic data + scikit-learn")

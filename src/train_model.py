@@ -1,17 +1,17 @@
 """
-AgroSpectra · Makine Öğrenmesi Modeli (Sulama İhtiyacı Regresyonu)
-==================================================================
+AgroSpectra · Machine Learning Model (Irrigation-Need Regression)
+=================================================================
 
-Sentetik tarla verisinden, bir çilek tarlasının sezonluk sulama ihtiyacını
-(m³/ha) tahmin eden bir regresyon modeli eğitir.
+Trains a regression model that predicts the seasonal irrigation need (m³/ha) of a
+strawberry field from the synthetic field data.
 
-Brief'te Random Forest ve XGBoost öneriliyor. MVP'yi hafif tutmak için ek
-bağımlılık olmadan iki scikit-learn modeli karşılaştırıyoruz:
+The Brief suggests Random Forest and XGBoost. To keep the MVP lightweight with no
+extra dependency, we compare two scikit-learn models:
   - RandomForestRegressor
-  - HistGradientBoostingRegressor (XGBoost benzeri gradient boosting)
-MAE'si düşük olan model seçilir ve kaydedilir.
+  - HistGradientBoostingRegressor (XGBoost-style gradient boosting)
+The one with the lower MAE is selected and saved.
 
-Ana çıktı: modelin HATA PAYI = Ortalama Mutlak Hata (MAE), m³/ha cinsinden.
+Main output: the model's ERROR MARGIN = Mean Absolute Error (MAE), in m³/ha.
 """
 
 import json
@@ -25,8 +25,8 @@ from sklearn.metrics import mean_absolute_error, r2_score
 from sklearn.model_selection import train_test_split
 import joblib
 
-# Modelin kullanacağı özellikler. Not: current_use_m3_ha KASTEN dışarıda —
-# o çiftçinin davranışı, modelin tahmin etmesi gereken değil.
+# Features the model uses. Note: current_use_m3_ha is DELIBERATELY excluded —
+# it is the farmer's behaviour, not something the model should predict.
 FEATURES = [
     "mulch_years",
     "microplastic_pe_kg",
@@ -44,9 +44,9 @@ TARGET = "irrigation_need_m3_ha"
 
 
 def train_from_df(df, verbose=True):
-    """Bir DataFrame'den modeli eğitir; (model, metrics) döndürür.
+    """Train the model from a DataFrame; return (model, metrics).
 
-    Dosya okuma/yazma yapmaz — hem CLI hem de web arayüzü bunu kullanır.
+    Does no file I/O — used by both the CLI and the web interface.
     """
     X = df[FEATURES]
     y = df[TARGET]
@@ -76,18 +76,18 @@ def train_from_df(df, verbose=True):
         if verbose:
             print(f"[model] {name:18s}  MAE = {mae:8.1f} m³/ha   R² = {r2:.4f}")
 
-    # MAE'si en düşük modeli seç
+    # Pick the model with the lowest MAE
     best_name = min(results, key=lambda k: results[k]["mae_m3_ha"])
     best_model = fitted[best_name]
     best_mae = results[best_name]["mae_m3_ha"]
 
-    # Hata payını bağlamlandır: ortalama ihtiyacın yüzde kaçı?
+    # Put the error margin in context: what percentage of the average need is it?
     mean_need = float(y.mean())
     mae_pct = round(100 * best_mae / mean_need, 1)
 
-    # Özellik önemleri (hangi girdi tahmini en çok etkiliyor).
-    # Permütasyon önemi her model için çalışır (GradientBoosting'in yerleşik
-    # feature_importances_ özelliği yoktur), bu yüzden onu kullanıyoruz.
+    # Feature importances (which input affects the prediction most).
+    # Permutation importance works for any model (HistGradientBoosting has no
+    # built-in feature_importances_ attribute), so we use it.
     perm = permutation_importance(
         best_model, X_test, y_test, n_repeats=10, random_state=42, n_jobs=-1
     )
@@ -97,10 +97,10 @@ def train_from_df(df, verbose=True):
     )
 
     if verbose:
-        print(f"\n[seçim] En iyi model: {best_name}")
-        print(f"[sonuç] HATA PAYI (MAE) = {best_mae} m³/ha "
-              f"(ortalama ihtiyacın ~%{mae_pct}'i)")
-        print("\n[önem] En etkili 5 özellik (permütasyon önemi):")
+        print(f"\n[select] Best model: {best_name}")
+        print(f"[result] ERROR MARGIN (MAE) = {best_mae} m³/ha "
+              f"(~{mae_pct}% of the average need)")
+        print("\n[importance] Top 5 features (permutation importance):")
         for feat, imp in importances[:5]:
             print(f"        {feat:22s} {imp:.3f}")
 
@@ -127,8 +127,8 @@ def train(data_path="data/fields.csv", model_out="outputs/model.joblib",
     with open(metrics_out, "w") as f:
         json.dump(metrics, f, indent=2, ensure_ascii=False)
 
-    print(f"\n[kayıt] Model → {model_out}")
-    print(f"[kayıt] Metrikler → {metrics_out}")
+    print(f"\n[save] Model → {model_out}")
+    print(f"[save] Metrics → {metrics_out}")
     return metrics
 
 

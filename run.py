@@ -1,19 +1,19 @@
 """
-AgroSpectra MVP · Uçtan Uca Çalıştırıcı
-=======================================
-Tek komutla tüm hattı çalıştırır:
-    1) Sentetik tarla verisi üret
-    2) Modeli eğit ve MAE (hata payı) raporla
-    3) Tavsiye raporunu üret
+AgroSpectra MVP · End-to-End Runner
+===================================
+Runs the whole pipeline in one command:
+    1) Generate synthetic field data
+    2) Train the model and report the MAE (error margin)
+    3) Produce the recommendation report
 
-Kullanım:
+Usage:
     python run.py
 """
 
 import sys
 import os
 
-# src/ klasörünü import yoluna ekle
+# Add src/ to the import path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
 
 from generate_data import generate
@@ -23,22 +23,22 @@ from recommend import recommend
 
 def main():
     print("=" * 60)
-    print("AgroSpectra MVP — Sulama İhtiyacı Tahmin Hattı")
+    print("AgroSpectra MVP — Irrigation-Need Prediction Pipeline")
     print("=" * 60)
 
-    print("\n[1/3] Sentetik tarla verisi üretiliyor...")
+    print("\n[1/3] Generating synthetic field data...")
     df = generate()
     df.to_csv("data/fields.csv", index=False)
-    print(f"      {len(df)} tarla-sezon kaydı → data/fields.csv")
+    print(f"      {len(df)} field-season records → data/fields.csv")
 
-    print("\n[2/3] Model eğitiliyor...")
+    print("\n[2/3] Training the model...")
     train()
 
-    print("\n[3/3] Tavsiye raporu üretiliyor...")
+    print("\n[3/3] Generating the recommendation report...")
     recommend()
 
     print("\n" + "=" * 60)
-    print("Bitti. Çıktılar: outputs/metrics.json, "
+    print("Done. Outputs: outputs/metrics.json, "
           "outputs/recommendations.csv, outputs/report.md")
     print("=" * 60)
 

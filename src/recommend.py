@@ -1,19 +1,19 @@
 """
-AgroSpectra · Tavsiye Raporu Üretici
-====================================
+AgroSpectra · Recommendation Report Generator
+=============================================
 
-Eğitilmiş modeli kullanarak her tarla için çiftçiye dönük, uygulanabilir bir
-sulama tavsiyesi üretir:
+Uses the trained model to produce an actionable, farmer-facing irrigation
+recommendation for each field:
 
-  1. Tarlanın GERÇEK su ihtiyacını tahmin eder (model).
-  2. Çiftçinin BUGÜN uyguladığı miktarla karşılaştırır → su tasarrufu.
-  3. Mikroplastik düzeyine göre risk sınıfı ve müdahale önerileri verir
-     (biyobozunur malç, organik madde, sulama sıklığını azaltma).
-  4. Tahmini modelin HATA PAYI (± MAE) ile birlikte sunar.
+  1. Predicts the field's REAL water need (model).
+  2. Compares it with what the farmer applies TODAY → water savings.
+  3. Assigns a risk level and intervention advice based on microplastic level
+     (biodegradable mulch, organic matter, reducing irrigation frequency).
+  4. Presents the prediction together with the model's ERROR MARGIN (± MAE).
 
-Çıktılar:
-  - outputs/recommendations.csv   (tüm tarlalar, makineyle işlenebilir)
-  - outputs/report.md             (okunabilir özet + en riskli tarlalar)
+Outputs:
+  - outputs/recommendations.csv   (all fields, machine-readable)
+  - outputs/report.md             (readable summary + highest-risk fields)
 """
 
 import json
@@ -23,34 +23,34 @@ import joblib
 
 
 def _risk_level(mp):
-    """Mikroplastik yoğunluğuna (partikül/kg) göre risk sınıfı."""
+    """Risk level based on microplastic density (particles/kg)."""
     if mp < 100:
-        return "Düşük"
+        return "Low"
     if mp < 220:
-        return "Orta"
-    return "Yüksek"
+        return "Medium"
+    return "High"
 
 
 def _actions(row):
-    """Tarlanın durumuna göre somut, uygulanabilir öneriler."""
+    """Concrete, actionable advice based on the field's condition."""
     acts = []
     saving_pct = row["saving_pct"]
     if saving_pct >= 5:
         acts.append(
-            f"Sulamayı mevcut uygulamadan ~%{saving_pct:.0f} azaltın "
-            f"(yaklaşık {row['saving_m3_ha']:.0f} m³/ha tasarruf)."
+            f"Reduce irrigation by ~{saving_pct:.0f}% vs. current practice "
+            f"(about {row['saving_m3_ha']:.0f} m³/ha saved)."
         )
     if row["microplastic_pe_kg"] >= 220:
-        acts.append("Yüksek mikroplastik: yeni sezonda biyobozunur malça geçin "
-                    "(plastik birikimini durdurur).")
+        acts.append("High microplastic: switch to biodegradable mulch next season "
+                    "(stops further plastic build-up).")
     elif row["microplastic_pe_kg"] >= 100:
-        acts.append("Orta mikroplastik: malç filmini sezon sonunda toplayıp "
-                    "geri dönüşüme verin.")
+        acts.append("Medium microplastic: collect the mulch film at season end "
+                    "and recycle it.")
     if row["organic_matter_pct"] < 2.0:
-        acts.append("Organik madde düşük: kompost/yeşil gübre ile su tutmayı "
-                    "artırın (kimyasal ALS yerine).")
+        acts.append("Low organic matter: improve retention with compost/green "
+                    "manure (instead of chemical ALS).")
     if not acts:
-        acts.append("Mevcut sulama planı dengeli; izlemeye devam edin.")
+        acts.append("Current irrigation plan is balanced; keep monitoring.")
     return " ".join(acts)
 
 
@@ -62,11 +62,11 @@ REPORT_COLS = [
 
 
 def build_recommendations(df, model, features):
-    """Modeli kullanarak her tarla için tahmin + tasarruf + tavsiye üretir.
+    """Produce per-field prediction + savings + advice using the model.
 
-    Dosya okuma/yazma yapmaz; zenginleştirilmiş DataFrame döndürür.
+    Does no file I/O; returns an enriched DataFrame.
     """
-    # Her tarladan en güncel sezonu al (çiftçiye tek, güncel tavsiye)
+    # Take the most recent season of each field (one current recommendation per farmer)
     df = df.sort_values("season").groupby("field_id").tail(1).reset_index(drop=True)
 
     df["predicted_need_m3_ha"] = model.predict(df[features]).round(1)
@@ -79,7 +79,7 @@ def build_recommendations(df, model, features):
 
 
 def summarize(df):
-    """Toplu tasarruf özetini sözlük olarak döndürür."""
+    """Return the aggregate savings summary as a dict."""
     total_current = float(df["current_use_m3_ha"].sum())
     total_saving = float(df["saving_m3_ha"].sum())
     return {
@@ -94,7 +94,7 @@ def summarize(df):
 
 
 def build_report_md(df, metrics):
-    """Okunabilir markdown raporunu metin olarak üretir."""
+    """Produce the readable markdown report as text."""
     mae = metrics["mae_m3_ha"]
     s = summarize(df)
     total_current = s["total_current_m3"]
@@ -105,35 +105,35 @@ def build_report_md(df, metrics):
 
     top = df.sort_values("saving_m3_ha", ascending=False).head(10)
     lines = []
-    lines.append("# AgroSpectra · Sulama Tavsiye Raporu\n")
+    lines.append("# AgroSpectra · Irrigation Recommendation Report\n")
     lines.append(f"_Model: {metrics['best_model']} · "
-                 f"Hata payı (MAE): ±{mae} m³/ha_\n")
-    lines.append("## Genel Özet\n")
-    lines.append(f"- Analiz edilen tarla sayısı: **{len(df)}**")
-    lines.append(f"- Çiftçilerin mevcut toplam su kullanımı: "
+                 f"Error margin (MAE): ±{mae} m³/ha_\n")
+    lines.append("## Overview\n")
+    lines.append(f"- Fields analysed: **{s['n_fields']}**")
+    lines.append(f"- Farmers' current total water use: "
                  f"**{total_current:,.0f} m³**")
-    lines.append(f"- AI önerilen toplam ihtiyaç: **{total_pred:,.0f} m³**")
-    lines.append(f"- Toplam tasarruf potansiyeli: **{total_saving:,.0f} m³ "
-                 f"(%{avg_saving_pct})**")
-    lines.append(f"- Tarla başına ortalama tasarruf: **~{avg_saving_ha:,.0f} m³/ha**")
-    lines.append(f"- Risk dağılımı: " + ", ".join(
+    lines.append(f"- AI-recommended total need: **{total_pred:,.0f} m³**")
+    lines.append(f"- Total savings potential: **{total_saving:,.0f} m³ "
+                 f"({avg_saving_pct}%)**")
+    lines.append(f"- Average savings per field: **~{avg_saving_ha:,.0f} m³/ha**")
+    lines.append(f"- Risk distribution: " + ", ".join(
         f"{k}: {v}" for k, v in df["risk"].value_counts().items()) + "\n")
 
-    lines.append("## En Yüksek Tasarruf Potansiyeli Olan 10 Tarla\n")
-    lines.append("| Tarla | Risk | Mikroplastik (pk/kg) | Mevcut (m³/ha) | "
-                 "Önerilen ±MAE (m³/ha) | Tasarruf (m³/ha) | % |")
+    lines.append("## Top 10 Fields by Savings Potential\n")
+    lines.append("| Field | Risk | Microplastic (p/kg) | Current (m³/ha) | "
+                 "Recommended ±MAE (m³/ha) | Savings (m³/ha) | % |")
     lines.append("|---|---|---|---|---|---|---|")
     for _, r in top.iterrows():
         lines.append(
             f"| #{r['field_id']} | {r['risk']} | {r['microplastic_pe_kg']:.0f} | "
             f"{r['current_use_m3_ha']:.0f} | "
             f"{r['predicted_need_m3_ha']:.0f} ± {mae:.0f} | "
-            f"{r['saving_m3_ha']:.0f} | %{r['saving_pct']:.0f} |"
+            f"{r['saving_m3_ha']:.0f} | {r['saving_pct']:.0f}% |"
         )
 
-    lines.append("\n## Örnek Tarla Tavsiyeleri\n")
+    lines.append("\n## Sample Field Recommendations\n")
     for _, r in top.head(3).iterrows():
-        lines.append(f"**Tarla #{r['field_id']} ({r['risk']} risk)** — "
+        lines.append(f"**Field #{r['field_id']} ({r['risk']} risk)** — "
                      f"{r['recommendation']}\n")
 
     return "\n".join(lines)
@@ -157,12 +157,12 @@ def recommend(data_path="data/fields.csv", model_path="outputs/model.joblib",
         f.write(build_report_md(df, metrics))
 
     s = summarize(df)
-    print(f"[tavsiye] {s['n_fields']} tarla için rapor üretildi.")
-    print(f"[tavsiye] Toplam su tasarrufu potansiyeli: "
-          f"{s['total_saving_m3']:,.0f} m³ (%{s['avg_saving_pct']})")
-    print(f"[tavsiye] Tarla başına ortalama: ~{s['avg_saving_ha']:,.0f} m³/ha tasarruf")
-    print(f"[kayıt] Tablo → {csv_out}")
-    print(f"[kayıt] Rapor → {md_out}")
+    print(f"[recommend] Report generated for {s['n_fields']} fields.")
+    print(f"[recommend] Total water savings potential: "
+          f"{s['total_saving_m3']:,.0f} m³ ({s['avg_saving_pct']}%)")
+    print(f"[recommend] Average per field: ~{s['avg_saving_ha']:,.0f} m³/ha saved")
+    print(f"[save] Table → {csv_out}")
+    print(f"[save] Report → {md_out}")
     return df
 
 

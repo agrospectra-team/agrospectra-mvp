@@ -1,19 +1,19 @@
-# AgroSpectra · Teknik MVP
+# AgroSpectra · Technical MVP
 
-Hüyük (Konya) çilek tarlalarında **mikroplastik kaynaklı su tutma kaybını** ölçen
-ve çiftçiye sulama tavsiyesi veren teknik MVP.
+A technical MVP that measures **microplastic-driven water-retention loss** in
+Hüyük (Konya) strawberry fields and gives the farmer an irrigation recommendation.
 
-Gerçek zamanlı toprak analizi (FTIR/RAMAN) pahalı ve laboratuvara bağımlı olduğu
-için, MVP üç parçadan oluşur:
+Because real-time soil analysis (FTIR/RAMAN) is expensive and lab-dependent, the
+MVP has three parts:
 
-1. **Sentetik veri hattı** — tarlaları, literatürdeki ölçülmüş ilişkilere göre
-   fiziksel bir modelle simüle eder (`src/generate_data.py`).
-2. **Makine öğrenmesi modeli** — bir tarlanın sezonluk sulama ihtiyacını (m³/ha)
-   tahmin eder ve **hata payını (MAE)** raporlar (`src/train_model.py`).
-3. **Tavsiye raporu** — tahmini, çiftçinin mevcut kullanımıyla karşılaştırıp su
-   tasarrufu ve uygulanabilir öneriler üretir (`src/recommend.py`).
+1. **Synthetic data pipeline** — simulates fields with a physical model based on
+   measured relationships from the literature (`src/generate_data.py`).
+2. **Machine learning model** — predicts a field's seasonal irrigation need (m³/ha)
+   and reports the **error margin (MAE)** (`src/train_model.py`).
+3. **Recommendation report** — compares the prediction with the farmer's current
+   use to produce water savings and actionable advice (`src/recommend.py`).
 
-## Kurulum
+## Setup
 
 ```bash
 python3 -m venv .venv
@@ -21,64 +21,66 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Web Arayüzü (önerilen)
+## Web Interface (recommended)
 
-Tüm hattı tarayıcıdan çalıştırmak, MAE'yi ve tavsiye raporunu görsel olarak almak
-için:
+To run the whole pipeline from the browser and get the MAE and recommendation
+report visually:
 
 ```bash
 streamlit run app.py
 ```
 
-Açılan sayfada soldaki ayarları seçip **Hattı Çalıştır**'a basın. Üç sekme:
-- **📊 Model & Hata Payı** — MAE, R², model karşılaştırması, özellik önemleri
-- **💧 Tavsiye Raporu** — su tasarrufu özeti, tarla tablosu, CSV/rapor indirme
-- **🔬 Tarla Simülatörü** — tek tarlada "ya olsaydı?" tahmini (mikroplastiği
-  artırıp etkisini canlı görün)
+On the page, choose the settings on the left and press **Run Pipeline**. Three tabs:
+- **📊 Model & Error Margin** — MAE, R², model comparison, feature importances
+- **💧 Recommendation Report** — savings summary, field table, CSV/report download
+- **🔬 Field Simulator** — single-field "what-if" prediction (raise microplastic and
+  watch the effect live)
 
-## Komut Satırı
+## Command Line
 
 ```bash
-python run.py                  # tüm hattı tek komutta çalıştırır
-# veya adım adım:
-python src/generate_data.py    # veriyi üretir → data/fields.csv
-python src/train_model.py      # modeli eğitir → outputs/metrics.json
-python src/recommend.py        # raporu üretir → outputs/report.md
+python run.py                  # runs the whole pipeline in one command
+# or step by step:
+python src/generate_data.py    # generates data → data/fields.csv
+python src/train_model.py      # trains the model → outputs/metrics.json
+python src/recommend.py        # produces the report → outputs/report.md
 ```
 
-## Çıktılar
+## Outputs
 
-| Dosya | İçerik |
+| File | Contents |
 |---|---|
-| `data/fields.csv` | Sentetik tarla-sezon kayıtları |
-| `outputs/metrics.json` | MAE, R², model karşılaştırması, özellik önemleri |
-| `outputs/recommendations.csv` | Tarla bazında tavsiyeler (makineyle işlenebilir) |
-| `outputs/report.md` | Okunabilir tavsiye raporu + en riskli tarlalar |
+| `data/fields.csv` | Synthetic field-season records |
+| `outputs/metrics.json` | MAE, R², model comparison, feature importances |
+| `outputs/recommendations.csv` | Per-field recommendations (machine-readable) |
+| `outputs/report.md` | Readable recommendation report + highest-risk fields |
 
-## Örnek Sonuçlar
+## Example Results
 
-- **Hata payı (MAE): ~399 m³/ha** (ortalama ihtiyacın ~%7'si), R² ≈ 0.91
-- **Toplam su tasarrufu potansiyeli: ~%20** (tarla başına ~1.400 m³/ha)
-- En etkili 2. özellik: **mikroplastik yoğunluğu** — projenin temel tezini doğrular
-- Bu, Brief'teki "hektar başına %25 / 1.250 m³ su tasarrufu" hedefiyle uyumludur
+- **Error margin (MAE): ~399 m³/ha** (~7% of the average need), R² ≈ 0.91
+- **Total water savings potential: ~20%** (~1,400 m³/ha per field)
+- 2nd most important feature: **microplastic density** — confirms the project's core thesis
+- This aligns with the Brief's target of "25% / 1,250 m³ water saved per hectare"
 
-## Veri Nasıl Üretiliyor? (Şeffaflık)
+## How Is the Data Generated? (Transparency)
 
-Sentetik veri rastgele değil; Brief'teki ve literatürdeki ölçümlere dayanır:
+The synthetic data is not random; it is based on measurements from the Brief and
+the literature:
 
-- Mikroplastik birikimi malç yılıyla artar (5 yıl ≈ 75, 14 yıl ≈ 377 partikül/kg —
-  *Uyaroğlu & Tokalıoğlu*).
-- Mikroplastik su tutma kapasitesini %20-25 düşürür, buharlaşmayı hızlandırır →
-  %20-30 fazla sulama (*de Souza Machado et al., 2019*).
-- Bitki su ihtiyacı (ETc) sıcaklık, nem, rüzgâr, güneşlenme ve yağıştan hesaplanır
-  (FAO-56, Kc = 0.85).
-- Killi toprak etkiyi şiddetlendirir, organik madde hafifletir.
+- Microplastic accumulation rises with mulch years (5 years ≈ 75, 14 years ≈ 377
+  particles/kg — *Uyaroğlu & Tokalıoğlu*).
+- Microplastic lowers water-retention capacity by 20-25% and speeds up evaporation
+  → 20-30% more irrigation (*de Souza Machado et al., 2019*).
+- Crop water demand (ETc) is computed from temperature, humidity, wind, solar and
+  rainfall (FAO-56, Kc = 0.85).
+- Clay soil intensifies the effect, organic matter mitigates it.
 
-Detaylar `src/generate_data.py` içinde yorumlarla açıklanmıştır.
+Details are documented with comments in `src/generate_data.py`.
 
-## Notlar
+## Notes
 
-- Model: scikit-learn `RandomForest` ve `HistGradientBoosting` (XGBoost benzeri)
-  karşılaştırılır; MAE'si düşük olan seçilir. Ek bağımlılık gerektirmez.
-- Gerçek saha verisi (FTIR/spektral ölçüm + uydu nemi) toplandığında aynı hat,
-  `generate_data.py` yerine gerçek CSV beslenerek değiştirilmeden kullanılabilir.
+- Model: scikit-learn `RandomForest` and `HistGradientBoosting` (XGBoost-style) are
+  compared; the one with the lower MAE is selected. No extra dependency needed.
+- When real field data (FTIR/spectral measurement + satellite moisture) is collected,
+  the same pipeline can be used unchanged by feeding a real CSV instead of
+  `generate_data.py`.
