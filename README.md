@@ -30,9 +30,11 @@ report visually:
 streamlit run app.py
 ```
 
-On the page, choose the settings on the left and press **Run Pipeline**. Three tabs:
+On the page, choose the settings on the left and press **Run Pipeline**. Four tabs:
 - **📊 Model & Error Margin** — MAE, R², model comparison, feature importances
 - **💧 Recommendation Report** — savings summary, field table, CSV/report download
+- **📄 Farmer Report (HTML)** — a plain-language, styled report with an embedded
+  chart (and a technical appendix at the bottom); downloadable as self-contained HTML
 - **🔬 Field Simulator** — single-field "what-if" prediction (raise microplastic and
   watch the effect live)
 
@@ -53,7 +55,8 @@ python src/recommend.py        # produces the report → outputs/report.md
 | `data/fields.csv` | Synthetic field-season records |
 | `outputs/metrics.json` | MAE, R², model comparison, feature importances |
 | `outputs/recommendations.csv` | Per-field recommendations (machine-readable) |
-| `outputs/report.md` | Readable recommendation report + highest-risk fields |
+| `outputs/report.md` | Plain-language report + technical appendix (markdown) |
+| `outputs/report.html` | Styled, self-contained HTML report with an embedded chart |
 
 ## Example Results
 

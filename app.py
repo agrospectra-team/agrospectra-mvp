@@ -10,6 +10,7 @@ Run:
 
 import sys
 import os
+import base64
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
 
@@ -20,7 +21,8 @@ import streamlit as st
 from generate_data import generate
 from train_model import train_from_df, FEATURES
 from recommend import (
-    build_recommendations, summarize, build_report_md, REPORT_COLS, _risk_level
+    build_recommendations, summarize, build_report_md, build_report_html,
+    REPORT_COLS, _risk_level
 )
 
 # ----------------------------------------------------------------------------
@@ -91,8 +93,9 @@ summary = summarize(recs)
 # ----------------------------------------------------------------------------
 # Tabs
 # ----------------------------------------------------------------------------
-tab_model, tab_recs, tab_field = st.tabs(
-    ["📊 Model & Error Margin", "💧 Recommendation Report", "🔬 Field Simulator"]
+tab_model, tab_recs, tab_report, tab_field = st.tabs(
+    ["📊 Model & Error Margin", "💧 Recommendation Report",
+     "📄 Farmer Report (HTML)", "🔬 Field Simulator"]
 )
 
 # --- Tab 1: Model performance ---------------------------------------------
@@ -184,7 +187,20 @@ with tab_recs:
                        data.to_csv(index=False).encode("utf-8"),
                        "fields.csv", "text/csv", width="stretch")
 
-# --- Tab 3: Single-field simulator ----------------------------------------
+# --- Tab 3: Rendered HTML farmer report -----------------------------------
+with tab_report:
+    st.subheader("Farmer-Friendly Report")
+    st.caption("Plain-language report with a chart, made to share with the farmer. "
+               "Technical details are in the appendix at the bottom.")
+    report_html = build_report_html(recs, metrics)
+    data_uri = "data:text/html;base64," + base64.b64encode(
+        report_html.encode("utf-8")).decode("ascii")
+    st.iframe(data_uri, height=900)
+    st.download_button("⬇️ Download report (HTML)",
+                       report_html.encode("utf-8"),
+                       "report.html", "text/html", width="stretch")
+
+# --- Tab 4: Single-field simulator ----------------------------------------
 with tab_field:
     st.subheader("Single-Field 'What-If' Simulator")
     st.caption("Change a field's properties and see how the irrigation need shifts. "

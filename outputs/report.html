@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgroSpectra · Water Report</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+         color:#1b2a1f; background:#f4f7f4; line-height:1.55; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px 48px; }
+  .hero { background: linear-gradient(135deg,#2e7d32,#1b5e20); color:#fff;
+          padding: 30px 34px; border-radius: 0 0 18px 18px; margin-bottom: 26px; }
+  .hero h1 { margin:0 0 6px; font-size: 1.7rem; }
+  .hero p { margin:0; opacity:.93; }
+  .cards { display:grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+           gap:12px; margin-bottom: 28px; }
+  .card { background:#fff; border-radius:12px; padding:14px 16px;
+          box-shadow:0 1px 4px rgba(0,0,0,.07); }
+  .clabel { font-size:12px; color:#6b7c6e; text-transform:uppercase;
+            letter-spacing:.4px; }
+  .cval { font-size:1.5rem; font-weight:700; margin-top:3px; }
+  h2 { font-size:1.2rem; margin: 30px 0 10px; }
+  .panel { background:#fff; border-radius:12px; padding:18px 20px;
+           box-shadow:0 1px 4px rgba(0,0,0,.07); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { padding:9px 10px; text-align:left; border-bottom:1px solid #eef1ee; }
+  th { background:#f0f5f0; font-size:12px; text-transform:uppercase;
+       letter-spacing:.3px; color:#4a5a4c; }
+  td.num { text-align:right; font-variant-numeric: tabular-nums; }
+  td.save { color:#0277bd; font-weight:600; }
+  td.rec { font-size:12.5px; color:#455; max-width:240px; }
+  .note { font-size:13px; color:#5a6b5c; background:#eef5ee; border-left:4px solid #2e7d32;
+          padding:10px 14px; border-radius:6px; margin-top:14px; }
+  .tech { margin-top:34px; border-top:2px dashed #cdd8ce; padding-top:8px; }
+  .tech table td, .tech table th { font-size:13px; }
+  .tech dt { font-weight:600; color:#37474f; margin-top:8px; }
+  .foot { text-align:center; color:#8a988c; font-size:12px; margin-top:34px; }
+</style></head>
+<body>
+  <div class="hero">
+    <h1>💧 Your Fields' Water Report</h1>
+    <p>How much water your fields really need — and how much you can save without
+    losing any crop.</p>
+  </div>
+  <div class="wrap">
+    <div class="cards"><div class="card"><div class="clabel">Fields analysed</div><div class="cval" style="color:#2e7d32">120</div></div><div class="card"><div class="clabel">Water used today</div><div class="cval" style="color:#37474f">837,953 m³</div></div><div class="card"><div class="clabel">Total savings</div><div class="cval" style="color:#0277bd">167,643 m³</div></div><div class="card"><div class="clabel">Savings rate</div><div class="cval" style="color:#2e7d32">20.0%</div></div><div class="card"><div class="clabel">Avg / hectare</div><div class="cval" style="color:#0277bd">~1,397 m³</div></div><div class="card"><div class="clabel">High-risk fields</div><div class="cval" style="color:#c62828">58</div></div></div>
+
+    <h2>Where the savings are</h2>
+    <div class="panel">
+      <svg viewBox="0 0 720 360" width="100%" style="max-width:720px;font-family:system-ui,sans-serif" role="img" aria-label="Water savings per field"><rect x="78" y="14" width="13" height="13" rx="2" fill="#2e7d32"/><text x="96" y="25" font-size="12" fill="#333">Water really needed</text><rect x="228" y="14" width="13" height="13" rx="2" fill="#f0ad4e"/><text x="246" y="25" font-size="12" fill="#333">Water you can save</text><text x="70" y="63" font-size="12" text-anchor="end" fill="#444">#79</text><rect x="78" y="46" width="332.3" height="20" rx="3" fill="#2e7d32"/><rect x="410.3" y="46" width="135.1" height="20" rx="3" fill="#f0ad4e"/><text x="551.4" y="63" font-size="11" fill="#c0392b">-29%</text><text x="70" y="93" font-size="12" text-anchor="end" fill="#444">#117</text><rect x="78" y="76" width="331.4" height="20" rx="3" fill="#2e7d32"/><rect x="409.4" y="76" width="133.3" height="20" rx="3" fill="#f0ad4e"/><text x="548.7" y="93" font-size="11" fill="#c0392b">-29%</text><text x="70" y="123" font-size="12" text-anchor="end" fill="#444">#118</text><rect x="78" y="106" width="377.6" height="20" rx="3" fill="#2e7d32"/><rect x="455.6" y="106" width="132.2" height="20" rx="3" fill="#f0ad4e"/><text x="593.9" y="123" font-size="11" fill="#c0392b">-26%</text><text x="70" y="153" font-size="12" text-anchor="end" fill="#444">#49</text><rect x="78" y="136" width="400.2" height="20" rx="3" fill="#2e7d32"/><rect x="478.2" y="136" width="124.4" height="20" rx="3" fill="#f0ad4e"/><text x="608.6" y="153" font-size="11" fill="#c0392b">-24%</text><text x="70" y="183" font-size="12" text-anchor="end" fill="#444">#31</text><rect x="78" y="166" width="432.1" height="20" rx="3" fill="#2e7d32"/><rect x="510.1" y="166" width="113.9" height="20" rx="3" fill="#f0ad4e"/><text x="630.0" y="183" font-size="11" fill="#c0392b">-21%</text><text x="70" y="213" font-size="12" text-anchor="end" fill="#444">#14</text><rect x="78" y="196" width="326.8" height="20" rx="3" fill="#2e7d32"/><rect x="404.8" y="196" width="106.6" height="20" rx="3" fill="#f0ad4e"/><text x="517.4" y="213" font-size="11" fill="#c0392b">-25%</text><text x="70" y="243" font-size="12" text-anchor="end" fill="#444">#102</text><rect x="78" y="226" width="337.8" height="20" rx="3" fill="#2e7d32"/><rect x="415.8" y="226" width="106.4" height="20" rx="3" fill="#f0ad4e"/><text x="528.2" y="243" font-size="11" fill="#c0392b">-24%</text><text x="70" y="273" font-size="12" text-anchor="end" fill="#444">#33</text><rect x="78" y="256" width="272.3" height="20" rx="3" fill="#2e7d32"/><rect x="350.3" y="256" width="105.0" height="20" rx="3" fill="#f0ad4e"/><text x="461.2" y="273" font-size="11" fill="#c0392b">-28%</text><text x="70" y="303" font-size="12" text-anchor="end" fill="#444">#37</text><rect x="78" y="286" width="317.1" height="20" rx="3" fill="#2e7d32"/><rect x="395.1" y="286" width="99.3" height="20" rx="3" fill="#f0ad4e"/><text x="500.4" y="303" font-size="11" fill="#c0392b">-24%</text><text x="70" y="333" font-size="12" text-anchor="end" fill="#444">#82</text><rect x="78" y="316" width="320.5" height="20" rx="3" fill="#2e7d32"/><rect x="398.5" y="316" width="95.4" height="20" rx="3" fill="#f0ad4e"/><text x="499.9" y="333" font-size="11" fill="#c0392b">-23%</text></svg>
+      <div class="note">Each bar is one field. The <b>green</b> part is the water the
+      crop really needs; the <b>amber</b> part is water you can save. The percentage
+      on the right is how much less you could use.</div>
+    </div>
+
+    <h2>Fields at a glance</h2>
+    <div class="panel">
+      <table>
+        <thead><tr>
+          <th>Field</th><th>Risk</th><th>Uses now (m³/ha)</th>
+          <th>Really needs (m³/ha)</th><th>Can save (m³/ha)</th><th>Save %</th>
+          <th>What to do</th>
+        </tr></thead>
+        <tbody><tr><td>#79</td><td><span style="background:#c62828;color:#fff;padding:2px 9px;border-radius:11px;font-size:12px;font-weight:600">High</span></td><td class="num">10,955</td><td class="num">7,788</td><td class="num save">3,167</td><td class="num save">29%</td><td class="rec">Reduce irrigation by ~29% vs. current practice (about 3167 m³/ha saved). High microplastic: switch to biodegradable mulch next season (stops further plastic build-up). Low organic matter: improve retention with compost/green manure (instead of chemical ALS).</td></tr><tr><td>#117</td><td><span style="background:#c62828;color:#fff;padding:2px 9px;border-radius:11px;font-size:12px;font-weight:600">High</span></td><td class="num">10,894</td><td class="num">7,769</td><td class="num save">3,125</td><td class="num save">29%</td><td class="rec">Reduce irrigation by ~29% vs. current practice (about 3125 m³/ha saved). High microplastic: switch to biodegradable mulch next season (stops further plastic build-up). Low organic matter: improve retention with compost/green manure (instead of chemical ALS).</td></tr><tr><td>#118</td><td><span style="background:#c62828;color:#fff;padding:2px 9px;border-radius:11px;font-size:12px;font-weight:600">High</span></td><td class="num">11,952</td><td class="num">8,852</td><td class="num save">3,099</td><td class="num save">26%</td><td class="rec">Reduce irrigation by ~26% vs. current practice (about 3099 m³/ha saved). High microplastic: switch to biodegradable mulch next season (stops further plastic build-up).</td></tr><tr><td>#49</td><td><span style="background:#c62828;color:#fff;padding:2px 9px;border-radius:11px;font-size:12px;font-weight:600">High</span></td><td class="num">12,298</td><td class="num">9,381</td><td class="num save">2,917</td><td class="num save">24%</td><td class="rec">Reduce irrigation by ~24% vs. current practice (about 2917 m³/ha saved). High microplastic: switch to biodegradable mulch next season (stops further plastic build-up). Low organic matter: improve retention with compost/green manure (instead of chemical ALS).</td></tr><tr><td>#31</td><td><span style="background:#c62828;color:#fff;padding:2px 9px;border-radius:11px;font-size:12px;font-weight:600">High</span></td><td class="num">12,799</td><td class="num">10,130</td><td class="num save">2,669</td><td class="num save">21%</td><td class="rec">Reduce irrigation by ~21% vs. current practice (about 2669 m³/ha saved). High microplastic: switch to biodegradable mulch next season (stops further plastic build-up).</td></tr><tr><td>#14</td><td><span style="background:#c62828;color:#fff;padding:2px 9px;border-radius:11px;font-size:12px;font-weight:600">High</span></td><td class="num">10,159</td><td class="num">7,660</td><td class="num save">2,499</td><td class="num save">25%</td><td class="rec">Reduce irrigation by ~25% vs. current practice (about 2499 m³/ha saved). High microplastic: switch to biodegradable mulch next season (stops further plastic build-up). Low organic matter: improve retention with compost/green manure (instead of chemical ALS).</td></tr><tr><td>#102</td><td><span style="background:#c62828;color:#fff;padding:2px 9px;border-radius:11px;font-size:12px;font-weight:600">High</span></td><td class="num">10,413</td><td class="num">7,919</td><td class="num save">2,494</td><td class="num save">24%</td><td class="rec">Reduce irrigation by ~24% vs. current practice (about 2494 m³/ha saved). High microplastic: switch to biodegradable mulch next season (stops further plastic build-up).</td></tr><tr><td>#33</td><td><span style="background:#c62828;color:#fff;padding:2px 9px;border-radius:11px;font-size:12px;font-weight:600">High</span></td><td class="num">8,843</td><td class="num">6,382</td><td class="num save">2,461</td><td class="num save">28%</td><td class="rec">Reduce irrigation by ~28% vs. current practice (about 2461 m³/ha saved). High microplastic: switch to biodegradable mulch next season (stops further plastic build-up). Low organic matter: improve retention with compost/green manure (instead of chemical ALS).</td></tr><tr><td>#37</td><td><span style="background:#c62828;color:#fff;padding:2px 9px;border-radius:11px;font-size:12px;font-weight:600">High</span></td><td class="num">9,761</td><td class="num">7,433</td><td class="num save">2,328</td><td class="num save">24%</td><td class="rec">Reduce irrigation by ~24% vs. current practice (about 2328 m³/ha saved). High microplastic: switch to biodegradable mulch next season (stops further plastic build-up). Low organic matter: improve retention with compost/green manure (instead of chemical ALS).</td></tr><tr><td>#82</td><td><span style="background:#2e7d32;color:#fff;padding:2px 9px;border-radius:11px;font-size:12px;font-weight:600">Low</span></td><td class="num">9,749</td><td class="num">7,513</td><td class="num save">2,236</td><td class="num save">23%</td><td class="rec">Reduce irrigation by ~23% vs. current practice (about 2236 m³/ha saved).</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="tech">
+      <h2>Technical Appendix — Model &amp; Methodology</h2>
+      <div class="panel">
+        <dl>
+          <dt>Task</dt><dd>Supervised regression — predict seasonal irrigation
+            need (m³/ha) per field-season.</dd>
+          <dt>Selected model</dt><dd><code>GradientBoosting</code>
+            (lowest MAE among candidates).</dd>
+          <dt>Error margin (MAE)</dt><dd>±399.0 m³/ha
+            (≈ 7.2% of the mean need
+            5,504 m³/ha).</dd>
+          <dt>R² (held-out test)</dt><dd>0.906</dd>
+        </dl>
+        <h2 style="font-size:1rem">Which factor drives irrigation need?</h2>
+        <svg viewBox="0 0 720 226" width="100%" style="max-width:720px;font-family:system-ui,sans-serif" role="img" aria-label="Feature importance"><text x="142" y="26" font-size="11.5" text-anchor="end" fill="#444">season_days</text><rect x="150" y="10" width="510.0" height="18" rx="3" fill="#2e7d32"/><text x="666.0" y="26" font-size="11" fill="#666">0.401</text><text x="142" y="52" font-size="11.5" text-anchor="end" fill="#444">microplastic_pe_kg</text><rect x="150" y="36" width="412.4" height="18" rx="3" fill="#c62828"/><text x="568.4" y="52" font-size="11" fill="#666">0.324</text><text x="142" y="78" font-size="11.5" text-anchor="end" fill="#444">rain_mm</text><rect x="150" y="62" width="332.4" height="18" rx="3" fill="#2e7d32"/><text x="488.4" y="78" font-size="11" fill="#666">0.262</text><text x="142" y="104" font-size="11.5" text-anchor="end" fill="#444">temp_c</text><rect x="150" y="88" width="314.0" height="18" rx="3" fill="#2e7d32"/><text x="470.0" y="104" font-size="11" fill="#666">0.247</text><text x="142" y="130" font-size="11.5" text-anchor="end" fill="#444">wind_ms</text><rect x="150" y="114" width="136.3" height="18" rx="3" fill="#2e7d32"/><text x="292.3" y="130" font-size="11" fill="#666">0.107</text><text x="142" y="156" font-size="11.5" text-anchor="end" fill="#444">humidity_pct</text><rect x="150" y="140" width="74.0" height="18" rx="3" fill="#2e7d32"/><text x="230.0" y="156" font-size="11" fill="#666">0.058</text><text x="142" y="182" font-size="11.5" text-anchor="end" fill="#444">solar_mj</text><rect x="150" y="166" width="59.6" height="18" rx="3" fill="#2e7d32"/><text x="215.6" y="182" font-size="11" fill="#666">0.047</text><text x="142" y="208" font-size="11.5" text-anchor="end" fill="#444">soil_moisture_pct</text><rect x="150" y="192" width="33.8" height="18" rx="3" fill="#2e7d32"/><text x="189.8" y="208" font-size="11" fill="#666">0.027</text></svg>
+        <div class="note">Microplastic density (red) is one of the strongest drivers
+        — which confirms the project's core thesis.</div>
+      </div>
+    </div>
+
+    <div class="foot">AgroSpectra · Module 1 Technical MVP · synthetic data + scikit-learn</div>
+  </div>
+</body></html>
